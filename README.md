@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://squeezelog.vercel.app"><img src="https://img.shields.io/badge/Live%20App-squeezelog.vercel.app-0071e3?style=flat-square" alt="Live App"></a>
+  <a href="https://www.producthunt.com/products/squeeze-3?launch=squeeze-3"><img src="https://img.shields.io/badge/Product%20Hunt-Live-da552f?style=flat-square&logo=producthunt&logoColor=white" alt="Product Hunt"></a>
   <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=black" alt="React 19">
   <img src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
   <img src="https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
