@@ -36,5 +36,7 @@ describe('zip cleaner', () => {
     const indexText = dec.decode(outFiles['my-app/src/index.ts'])
     expect(indexText).not.toContain('sk-1234567890abcdefghij')
     expect(indexText).toContain('[SECRET]')
+    expect(res.textBundle).toContain('// === my-app/src/index.ts ===')
+    expect(res.textBundle).toContain('// === my-app/package.json ===')
   })
 })

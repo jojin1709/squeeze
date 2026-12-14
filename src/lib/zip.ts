@@ -15,6 +15,7 @@ export type ZipCleanResult = {
   removedCount: number
   keptPaths: string[]
   removedSample: string[]
+  textBundle: string
 }
 
 const JUNK_DIRS = new Set([
@@ -74,6 +75,7 @@ export function cleanZipBytes(data: Uint8Array, opts: ZipOptions): ZipCleanResul
   const kept: Record<string, Uint8Array> = {}
   const keptPaths: string[] = []
   const removedSample: string[] = []
+  const textParts: string[] = []
   let totalFiles = 0
   let removedCount = 0
 
@@ -89,8 +91,11 @@ export function cleanZipBytes(data: Uint8Array, opts: ZipOptions): ZipCleanResul
       continue
     }
     let outBytes = bytes
-    if (opts.maskSecrets && isProbablyText(path, bytes)) {
-      outBytes = encoder.encode(maskSecrets(decoder.decode(bytes)))
+    if (isProbablyText(path, bytes)) {
+      const rawText = decoder.decode(bytes)
+      const cleanedText = opts.maskSecrets ? maskSecrets(rawText) : rawText
+      outBytes = encoder.encode(cleanedText)
+      textParts.push(`// === ${path} ===\n${cleanedText}`)
     }
     kept[path] = outBytes
     keptPaths.push(path)
@@ -106,6 +111,7 @@ export function cleanZipBytes(data: Uint8Array, opts: ZipOptions): ZipCleanResul
     removedCount,
     keptPaths,
     removedSample,
+    textBundle: textParts.join('\n\n'),
   }
 }
 

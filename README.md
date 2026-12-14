@@ -48,8 +48,10 @@
 | Home | Cleaned Log &amp; Stats |
 | :---: | :---: |
 | <img src="docs/assets/home.png" alt="Squeeze Home Screen" width="100%" /> | <img src="docs/assets/cleaned.png" alt="Cleaned Log with Masked Secrets and Token Stats" width="100%" /> |
-| **Image &amp; Screenshot Reducer** | **Mobile View (375px)** |
-| <img src="docs/assets/images.png" alt="In-Browser Screenshot Reducer" width="100%" /> | <img src="docs/assets/mobile.png" alt="Responsive Mobile Layout" width="260" /> |
+| **Image &amp; Screenshot Reducer** | **Project `.zip` Cleaner** |
+| <img src="docs/assets/images.png" alt="In-Browser Screenshot Reducer" width="100%" /> | <img src="docs/assets/zip.png" alt="In-Browser Project .zip Cleaner" width="100%" /> |
+| **Mobile View (375px)** | |
+| <img src="docs/assets/mobile.png" alt="Responsive Mobile Layout" width="240" /> | |
 
 ---
 

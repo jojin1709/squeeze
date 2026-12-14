@@ -192,6 +192,16 @@ export default function App() {
     URL.revokeObjectURL(a.href)
   }
 
+  async function copyZipAsText() {
+    if (!zipRes?.textBundle) return
+    try {
+      await navigator.clipboard.writeText(zipRes.textBundle)
+      setNote('Copied files as text')
+    } catch {
+      setNote('Copy was blocked. Use Download clean .zip instead.')
+    }
+  }
+
   function clearAll() {
     workerRef.current?.terminate()
     workerRef.current = null
@@ -454,6 +464,7 @@ export default function App() {
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" className={`${btn} bg-[#0071e3] text-white shadow-xs hover:bg-[#0077ed]`} disabled={!zipRes || busy} onClick={downloadZip}>Download clean .zip</button>
+            <button type="button" className={`${btn} border border-black/10 bg-[#0071e3]/10 text-[#0071e3] shadow-2xs hover:bg-[#0071e3]/15`} disabled={!zipRes?.textBundle || busy} onClick={copyZipAsText}>Copy as text</button>
             {note && <span role="status" className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700">{note}</span>}
             {zipRes && <p className="ml-auto text-sm text-[#6e6e73]">{formatBytes(zipRes.beforeBytes)} → {formatBytes(zipRes.afterBytes)}, <b className="text-[#1d1d1f]">{zipSaved}% saved</b></p>}
           </div>
