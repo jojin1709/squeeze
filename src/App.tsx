@@ -390,7 +390,7 @@ export default function App() {
           >
             {img ? (
               <img src={img.previewUrl} alt="Squeezed preview" className="max-h-96 rounded-xl border border-black/5 object-contain" />
-            ) : mode === 'image' ? (
+            ) : (
               <p className="text-sm text-[#6e6e73]">Paste a screenshot (<kbd className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-xs">Ctrl+V</kbd>), drop an image here, or click <b>Upload image</b>.</p>
             )}
           </div>
@@ -491,7 +491,7 @@ export default function App() {
                 <p><strong>Clipboard &amp; Files:</strong> Files you drop or upload stay in browser memory. Clipboard writes happen only when you click Copy, Copy for AI, or Copy image.</p>
                 <p><strong>Contact:</strong> Questions? Email <a className="text-[#0071e3] hover:underline" href="mailto:jojinn1709@gmail.com">jojinn1709@gmail.com</a>.</p>
               </div>
-            ) : mode === 'image' ? (
+            ) : (
               <div className="mt-4 space-y-3 leading-relaxed text-[#424245]">
                 <p><strong>Use &amp; Responsibility:</strong> Squeeze is provided to help trim logs and compress images before sharing with AI tools. Secret masking is pattern-based—always review cleaned output before sharing sensitive data.</p>
                 <p><strong>Intellectual Property:</strong> © {new Date().getFullYear()} JOJIN JOHN. All Rights Reserved. You may use the hosted web app, but copying or redistributing the source code without written permission is prohibited.</p>
