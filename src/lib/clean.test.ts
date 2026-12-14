@@ -12,6 +12,7 @@ const samples: Record<string, string[]> = {
   java: ['Exception in thread "main" java.lang.RuntimeException: boom', '    at A.main(A.java:5)', 'Caused by: java.io.IOException', '    ... 3 more'],
   rust: ['error[E0308]: mismatched types', ' --> src/main.rs:2:5', '  |', '2 |     "a"', '  |     ^^^ expected `i32`'],
   rustBacktrace: ["thread 'main' panicked at src/main.rs:5:9:", 'attempt to divide by zero', 'stack backtrace:', '   0: rust_begin_unwind', '   1: my_crate::main'],
+  tsc: ['src/App.tsx:12:5 - error TS2322: Type string is not assignable to number.', '', '12     const x: number = "hello"', '       ~~~~~~~~~~~~~~~~~~~~~~~~~'],
 }
 
 describe('clean', () => {
@@ -27,10 +28,10 @@ describe('clean', () => {
   })
   it('masks modern API keys and Token auth headers', () => {
     const r = clean(
-      'error Authorization: Token mysecrettoken123 sk_live_1234567890abcdef npm_1234567890abcdefghij1234567890abcdef glpat-abcdefghijklmnop1234',
+      'error Authorization: Token mysecrettoken123 sk_live_1234567890abcdef npm_1234567890abcdefghij1234567890abcdef glpat-abcdefghijklmnop1234 Cookie: session=supersecret123',
       all
     )
-    for (const s of ['mysecrettoken123', 'sk_live_1234567890abcdef', 'npm_1234567890', 'glpat-abcdef']) {
+    for (const s of ['mysecrettoken123', 'sk_live_1234567890abcdef', 'npm_1234567890', 'glpat-abcdef', 'supersecret123']) {
       expect(r.text).not.toContain(s)
     }
   })

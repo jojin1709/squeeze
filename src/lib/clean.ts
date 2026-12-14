@@ -3,8 +3,8 @@ export type Result = { text: string; foundError: boolean; linesRemoved: number }
 
 const ANSI = /\x1B\[[0-?]*[ -\/]*[@-~]/g
 const IMPORTANT = /error|warn|exception|fail|fatal|panic|traceback|denied|not found|cannot|unresolved|ERR!|ERESOLVE|unable to resolve|could not resolve|ENOENT|EACCES|ECONNREFUSED|ETIMEDOUT/i
-const TRACE = /^\s+at |^\s*File ".*", line \d+|^Caused by:|^\s*\.\.\. \d+ more|^stack backtrace:|^E\s{2,}/
-const CONTINUES = /^\s+\S|^\s*\d*\s*\||^\s*-->|^\s*$/
+const TRACE = /^\s+at |^\s*File ".*", line \d+|^Caused by:|^\s*\.\.\. \d+ more|^stack backtrace:|^E\s{2,}|^\s*[❯●]\s+/
+const CONTINUES = /^\s+\S|^\s*\d*\s*\||^\s*\d+\s{2,}\S|^\s*-->|^\s*$/
 const CONTEXT = 3
 const TIMESTAMP = /\b\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:[.,]\d+)?Z?\s*/g
 
@@ -14,6 +14,7 @@ const SECRETS: [RegExp, string][] = [
   [/\b(Bearer|Basic|Authorization:\s*Token)\s+[\w.~+\/=-]{8,}/gi, '$1 [TOKEN]'],
   [/\b(sk-[\w-]{16,}|sk_(?:live|test)_\w{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|npm_\w{20,}|glpat-[\w-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{30,}|xox[abprs]-[\w-]{10,})/g, '[API KEY]'],
   [/(\w+:\/\/[^\/\s:@]*:)[^\/\s]+@/g, '$1[PASSWORD]@'],
+  [/\b((?:Set-)?Cookie:\s*)(?!\[)[^\r\n]+/gi, '$1[REDACTED]'],
   [/((?:password|passwd|pwd|secret|token|api[_-]?key)\w*["']?\s*[=:]\s*)(?!\[)("[^"]*"|'[^']*'|[^\s,;&]+)/gi, '$1[SECRET]'],
 ]
 
