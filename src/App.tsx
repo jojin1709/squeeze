@@ -428,6 +428,7 @@ export default function App() {
               <input type="file" accept=".zip,application/zip" className="sr-only" onChange={e => { handleFile(e.target.files?.[0]); e.target.value = '' }} />
             </label>
             <button type="button" className={`${btn} border border-black/10 bg-white text-[#1d1d1f] shadow-2xs hover:bg-gray-50`} onClick={loadSampleZip}>Try sample .zip</button>
+            {zipRes?.usedGitignore && <span className="rounded-full bg-[#0071e3]/10 px-3 py-1 text-xs font-medium text-[#0071e3]">.gitignore applied</span>}
             {zipRes && <button type="button" className={`${btn} border border-black/10 bg-white text-[#6e6e73] shadow-2xs hover:bg-gray-50`} onClick={clearAll}>Clear</button>}
           </div>
 
