@@ -43,30 +43,6 @@
 
 ---
 
-## Run Locally
-
-```bash
-npm install
-npm run dev
-```
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm test` | Run Vitest unit tests (`src/lib/clean.test.ts`) |
-| `npm run build` | Run TypeScript typecheck (`tsc --noEmit`) and production build |
-| `npm run preview` | Preview the production build locally |
-
----
-
-## Deploy on Vercel
-
-1. Import **`jojin1709/squeeze`** in [Vercel](https://vercel.com).
-2. Keep the **Vite** framework preset (`npm run build`, output directory `dist`).
-3. Click **Deploy** — everything runs client-side with zero environment variables required.
-
----
-
 ## Architecture
 
 ```mermaid
