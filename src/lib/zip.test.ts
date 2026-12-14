@@ -35,6 +35,6 @@ describe('zip cleaner', () => {
     expect(Object.keys(outFiles)).toEqual(['my-app/src/index.ts', 'my-app/package.json'])
     const indexText = dec.decode(outFiles['my-app/src/index.ts'])
     expect(indexText).not.toContain('sk-1234567890abcdefghij')
-    expect(indexText).toContain('[API KEY]')
+    expect(indexText).toContain('[SECRET]')
   })
 })
