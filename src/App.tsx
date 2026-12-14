@@ -181,7 +181,7 @@ export default function App() {
     <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12" onPaste={handlePaste}>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-3.5">
-          <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0a84ff] to-[#005bb5] text-lg font-bold text-white shadow-sm">S</div>
+          <img src="/icon.png" alt="Squeeze logo" className="h-11 w-11 shrink-0 rounded-xl shadow-sm" />
           <div>
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1d1d1f]">Squeeze</h1>
             <p className="mt-0.5 text-sm sm:text-base text-[#6e6e73]">Smaller logs &amp; screenshots, fewer tokens. Everything stays in your browser.</p>

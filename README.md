@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" width="110" height="110" alt="Squeeze Logo" />
+</p>
+
 <h1 align="center">Squeeze</h1>
 
 <p align="center"><em>Smaller logs &amp; screenshots, fewer tokens.</em></p>
