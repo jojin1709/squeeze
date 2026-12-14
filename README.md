@@ -106,11 +106,13 @@ flowchart LR
 
 ---
 
-## License
+## License & Policies
 
 © 2026 **JOJIN JOHN**. All Rights Reserved.  
 This software is proprietary — see [LICENSE](LICENSE) for full terms.
 
+- [LICENSE](LICENSE) · [PRIVACY.md](PRIVACY.md) · [TERMS.md](TERMS.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CHANGELOG.md](CHANGELOG.md)
+
 <p align="center">
-  <sub>Developed by <strong>JOJIN JOHN</strong></sub>
+  <sub>Developed by <strong>JOJIN JOHN</strong> · <a href="mailto:jojinn1709@gmail.com">jojinn1709@gmail.com</a></sub>
 </p>

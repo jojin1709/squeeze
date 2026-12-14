@@ -4,6 +4,7 @@ import { createSampleScreenshot, formatBytes, squeezeImage, type SqueezedImage }
 
 type Done = Result & { before: number; after: number }
 type Mode = 'logs' | 'image'
+type Legal = 'privacy' | 'terms' | null
 type BoolOption = 'onlyErrors' | 'merge' | 'secrets' | 'tight'
 const labels: Record<BoolOption, string> = {
   onlyErrors: 'Keep only errors',
@@ -44,7 +45,15 @@ export default function App() {
   const [rawImage, setRawImage] = useState<File | null>(null)
   const [maxDim, setMaxDim] = useState<number>(1280)
   const [img, setImg] = useState<SqueezedImage | null>(null)
+  const [legal, setLegal] = useState<Legal>(null)
   const workerRef = useRef<Worker | null>(null)
+
+  useEffect(() => {
+    if (!legal) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setLegal(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [legal])
 
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.previewUrl) }, [img])
 
@@ -332,9 +341,47 @@ export default function App() {
           </div>
         </>
       )}
-      <footer className="mt-10 border-t border-black/5 pt-4 text-center text-xs text-[#86868b]">
-        Built by <span className="font-medium text-[#1d1d1f]">JOJIN JOHN</span> · © {new Date().getFullYear()} All Rights Reserved
+      <footer className="mt-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-black/5 pt-4 text-center text-xs text-[#86868b]">
+        <span>Built by <span className="font-medium text-[#1d1d1f]">JOJIN JOHN</span></span>
+        <span>·</span>
+        <span>© {new Date().getFullYear()} All Rights Reserved</span>
+        <span>·</span>
+        <button type="button" className="cursor-pointer hover:text-[#1d1d1f] underline-offset-2 hover:underline" onClick={() => setLegal('privacy')}>Privacy</button>
+        <span>·</span>
+        <button type="button" className="cursor-pointer hover:text-[#1d1d1f] underline-offset-2 hover:underline" onClick={() => setLegal('terms')}>Terms</button>
       </footer>
+
+      {legal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={legal === 'privacy' ? 'Privacy Policy' : 'Terms and Conditions'}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-xs"
+          onClick={() => setLegal(null)}
+        >
+          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-black/10 bg-white p-6 text-sm text-[#1d1d1f] shadow-xl" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-black/8 pb-3">
+              <h2 className="text-lg font-semibold">{legal === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}</h2>
+              <button type="button" aria-label="Close" className="rounded-full px-2.5 py-1 text-xs font-medium text-[#6e6e73] hover:bg-black/5 hover:text-[#1d1d1f] cursor-pointer" onClick={() => setLegal(null)}>Done</button>
+            </div>
+            {legal === 'privacy' ? (
+              <div className="mt-4 space-y-3 leading-relaxed text-[#424245]">
+                <p><strong>100% Local Processing:</strong> Squeeze cleans logs, masks secrets, counts tokens, and compresses screenshots entirely inside your browser. No text, logs, or images are ever uploaded to a server.</p>
+                <p><strong>No Tracking or AI APIs:</strong> Squeeze does not use analytics, tracking cookies, accounts, or third-party AI APIs.</p>
+                <p><strong>Clipboard &amp; Files:</strong> Files you drop or upload stay in browser memory. Clipboard writes happen only when you click Copy, Copy for AI, or Copy image.</p>
+                <p><strong>Contact:</strong> Questions? Email <a className="text-[#0071e3] hover:underline" href="mailto:jojinn1709@gmail.com">jojinn1709@gmail.com</a>.</p>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-3 leading-relaxed text-[#424245]">
+                <p><strong>Use &amp; Responsibility:</strong> Squeeze is provided to help trim logs and compress images before sharing with AI tools. Secret masking is pattern-based—always review cleaned output before sharing sensitive data.</p>
+                <p><strong>Intellectual Property:</strong> © {new Date().getFullYear()} JOJIN JOHN. All Rights Reserved. You may use the hosted web app, but copying or redistributing the source code without written permission is prohibited.</p>
+                <p><strong>Disclaimer:</strong> Squeeze is provided &ldquo;as is&rdquo; without warranties of any kind. The author is not liable for any damages resulting from use of the tool or unredacted output.</p>
+                <p><strong>Contact:</strong> <a className="text-[#0071e3] hover:underline" href="mailto:jojinn1709@gmail.com">jojinn1709@gmail.com</a>.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   )
 }
