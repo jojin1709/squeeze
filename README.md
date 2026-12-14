@@ -1,20 +1,117 @@
-# Squeeze
-Shrinks error and build logs before you paste them into an AI chat. Runs fully in the browser.
+<h1 align="center">Squeeze</h1>
 
-## Run
-    npm install
-    npm run dev
-    npm test
-    npm run build
+<p align="center"><em>Smaller logs &amp; screenshots, fewer tokens.</em></p>
 
-## Deploy
-Push to GitHub and import the repo in Vercel (framework: Vite).
+<p align="center"><em>Clean noisy error logs, hide secrets, and compress screenshots before pasting into AI — 100% in your browser.</em></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
+  <img src="https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-30363d?style=flat-square" alt="License"></a>
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Browser-10b981?style=flat-square" alt="100% Browser">
+</p>
+
+<p align="center">Zero backend · Zero AI API calls · Zero tracking · Paste, Clean, Copy, Ask AI</p>
+
+<p align="center">Made in India 🇮🇳 by <a href="https://github.com/jojin1709">JOJIN JOHN</a> · <a href="https://github.com/sponsors/jojin1709">❤️ Sponsor me</a> · <a href="https://www.linkedin.com/in/jojin-john/">LinkedIn</a></p>
+
+---
+
+## Why Squeeze
+
+- **Smart Log Trimming** — Strips ANSI codes, merges repeated noise lines (`(x200)`), and keeps errors, stack traces, and surrounding context intact.
+- **Secret & Custom Redaction** — Automatically masks private keys, JWTs, `Bearer`/`Token` headers, database URL passwords, and API keys (`sk-`, `sk_live_`, `ghp_`, `npm_`, `glpat-`, `AKIA`, `AIza`, `xox`), plus any custom words you specify.
+- **In-Browser Screenshot Reducer** — Paste (`Ctrl+V`), drop, or upload oversized `.png`/`.jpg`/`.webp` screenshots to downscale and compress locally via HTML5 `<canvas>` with one-click **Copy image** or **Download**.
+- **Copy for AI** — Prepends an auto-detected context summary (`Context: Python | Key line: KeyError: 'id'`) above a fenced code block so AI models understand the issue faster.
+- **Fast Web Worker Token Counting** — Estimates `cl100k_base` GPT tokens off the main thread so large logs stay responsive.
+- **Max Squeeze Mode** — Tightens context from 3 lines to 1 line and strips ISO timestamps when you need maximum token reduction.
+
+---
+
+## Supported Ecosystems
+
+| Input | What Squeeze Preserves / Optimizes |
+| --- | --- |
+| **npm / Node** | `npm ERR!`, `npm error`, `ERESOLVE`, `ENOENT`, `EACCES`, `ECONNREFUSED`, stack frames |
+| **Vite / Rollup / esbuild** | Build failures, Rollup unresolved imports, `✘ [ERROR]` code snippets |
+| **Python / pytest** | `Traceback`, `File "...", line ...`, exceptions, multi-line `E   ...` pytest diffs |
+| **Java / Maven / Gradle** | `Exception in thread`, `at ...`, `Caused by:`, `... N more` |
+| **Rust / Cargo** | `error[E...]`, `--> file:line:col`, `thread ... panicked`, `stack backtrace:` |
+| **Screenshots / Images** | Resizes to `1024px` / `1280px` / `1600px`, exports compressed `.webp`/`.jpg` & clipboard `.png` |
+
+---
+
+## Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm test` | Run Vitest unit tests (`src/lib/clean.test.ts`) |
+| `npm run build` | Run TypeScript typecheck (`tsc --noEmit`) and production build |
+| `npm run preview` | Preview the production build locally |
+
+---
+
+## Deploy on Vercel
+
+1. Import **`jojin1709/squeeze`** in [Vercel](https://vercel.com).
+2. Keep the **Vite** framework preset (`npm run build`, output directory `dist`).
+3. Click **Deploy** — everything runs client-side with zero environment variables required.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["src/App.tsx (React + Tailwind)"] --> W["src/worker.ts (Web Worker)"]
+    W --> CLN["src/lib/clean.ts (Log & Secret Cleaner)"]
+    W --> TOK["gpt-tokenizer (cl100k_base)"]
+    UI --> IMG["src/lib/image.ts (Canvas Image Reducer)"]
+```
+
+| File | Responsibility |
+| --- | --- |
+| [`src/App.tsx`](src/App.tsx) | Apple-style light UI, `Logs & Text` / `Images` modes, stat cards, drag-and-drop, clipboard & file actions. |
+| [`src/lib/clean.ts`](src/lib/clean.ts) | ANSI stripping, error/trace detection, duplicate merging, secret & custom word masking, `summarizeLog()`. |
+| [`src/lib/image.ts`](src/lib/image.ts) | In-browser `<canvas>` screenshot resizing, `.webp`/`.jpg` compression, and sample screenshot generator. |
+| [`src/worker.ts`](src/worker.ts) | Off-thread log cleaning and `cl100k_base` token counting. |
+| [`src/lib/clean.test.ts`](src/lib/clean.test.ts) | Unit tests for npm, Vite, Python, pytest, Java, Rust, secrets, tight mode, and 50k-line performance. |
+
+---
 
 ## Limits
-- Token counts are estimates (GPT tokenizer, not Claude's).
-- Secret masking is pattern-based. Check the output before sharing it.
-- Error detection is keyword-based. Compare with the original if something seems missing.
 
-## Author & License
-Built by **JOJIN JOHN**.  
-© 2026 JOJIN JOHN. All Rights Reserved. See [LICENSE](./LICENSE).
+- Token counts are estimates (`cl100k_base` GPT tokenizer, not Claude's).
+- Secret masking is pattern-based. Always review output before sharing sensitive logs.
+- Error detection is keyword-based. Compare with the original log if anything looks missing.
+
+---
+
+## Sponsors
+
+<p align="center">
+  If <strong>Squeeze</strong> saved you tokens or debugging time, consider supporting development.
+</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/jojin1709"><img src="https://img.shields.io/badge/Sponsor_on_GitHub-%E2%9D%A4-db61a2?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a>
+  <a href="https://buymeacoffee.com/jojin1709"><img src="https://img.shields.io/badge/Buy_me_a_coffee-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
+---
+
+## License
+
+© 2026 **JOJIN JOHN**. All Rights Reserved.  
+This software is proprietary — see [LICENSE](LICENSE) for full terms.
+
+<p align="center">
+  <sub>Developed by <strong>JOJIN JOHN</strong></sub>
+</p>
