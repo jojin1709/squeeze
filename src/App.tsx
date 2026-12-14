@@ -342,7 +342,9 @@ export default function App() {
         </>
       )}
       <footer className="mt-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-black/5 pt-4 text-center text-xs text-[#86868b]">
-        <span>Built by <span className="font-medium text-[#1d1d1f]">JOJIN JOHN</span></span>
+        <span>Built by <a href="https://www.linkedin.com/in/jojin-john/" target="_blank" rel="noopener noreferrer" className="font-medium text-[#1d1d1f] underline-offset-2 hover:text-[#0071e3] hover:underline">JOJIN JOHN</a></span>
+        <span>·</span>
+        <a href="https://www.linkedin.com/in/jojin-john/" target="_blank" rel="noopener noreferrer" className="hover:text-[#0071e3] underline-offset-2 hover:underline">LinkedIn</a>
         <span>·</span>
         <span>© {new Date().getFullYear()} All Rights Reserved</span>
         <span>·</span>
