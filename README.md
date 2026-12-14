@@ -5,6 +5,7 @@
 <p align="center"><em>Clean noisy error logs, hide secrets, and compress screenshots before pasting into AI — 100% in your browser.</em></p>
 
 <p align="center">
+  <a href="https://squeezelog.vercel.app"><img src="https://img.shields.io/badge/Live%20App-squeezelog.vercel.app-0071e3?style=flat-square" alt="Live App"></a>
   <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=black" alt="React 19">
   <img src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
   <img src="https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
