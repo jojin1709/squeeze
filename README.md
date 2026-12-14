@@ -5,7 +5,7 @@
 <p align="center"><em>Clean noisy error logs, hide secrets, and compress screenshots before pasting into AI — 100% in your browser.</em></p>
 
 <p align="center">
-  <a href="https://squeezelog.vercel.app"><img src="https://img.shields.io/badge/Live%20App-squeezelog.vercel.app-0071e3?style=flat-square" alt="Live App"></a>
+  <a href="https://squeeze-tawny.vercel.app"><img src="https://img.shields.io/badge/Live%20App-squeeze--tawny.vercel.app-0071e3?style=flat-square" alt="Live App"></a>
   <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=black" alt="React 19">
   <img src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
   <img src="https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
@@ -17,6 +17,14 @@
 
 <p align="center">Made in India 🇮🇳 by <a href="https://github.com/jojin1709">JOJIN JOHN</a> · <a href="https://github.com/sponsors/jojin1709">❤️ Sponsor me</a> · <a href="https://www.linkedin.com/in/jojin-john/">LinkedIn</a></p>
 
+<p align="center">
+  <a href="https://squeeze-tawny.vercel.app">
+    <img src="docs/assets/demo.gif" alt="Squeeze Live Demo — Clean Logs, Mask Secrets, Copy for AI & Compress Screenshots" width="100%" />
+  </a>
+  <br />
+  <sub>15-second walkthrough · <a href="https://squeeze-tawny.vercel.app">Try Squeeze live in your browser</a></sub>
+</p>
+
 ---
 
 ## Why Squeeze
@@ -27,6 +35,16 @@
 - **Copy for AI** — Prepends an auto-detected context summary (`Context: Python | Key line: KeyError: 'id'`) above a fenced code block so AI models understand the issue faster.
 - **Fast Web Worker Token Counting** — Estimates `cl100k_base` GPT tokens off the main thread so large logs stay responsive.
 - **Max Squeeze Mode** — Tightens context from 3 lines to 1 line and strips ISO timestamps when you need maximum token reduction.
+
+---
+
+## Screenshots
+
+| Home | Cleaned Log &amp; Stats |
+| :---: | :---: |
+| <img src="docs/assets/home.png" alt="Squeeze Home Screen" width="100%" /> | <img src="docs/assets/cleaned.png" alt="Cleaned Log with Masked Secrets and Token Stats" width="100%" /> |
+| **Image &amp; Screenshot Reducer** | **Mobile View (375px)** |
+| <img src="docs/assets/images.png" alt="In-Browser Screenshot Reducer" width="100%" /> | <img src="docs/assets/mobile.png" alt="Responsive Mobile Layout" width="260" /> |
 
 ---
 
