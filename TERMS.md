@@ -3,7 +3,7 @@
 **Effective Date:** December 14, 2026  
 **Owner:** JOJIN JOHN
 
-By accessing or using **Squeeze** (`https://squeeze-tawny.vercel.app`), you agree to these Terms & Conditions.
+By accessing or using **Squeeze** (`https://squeezelog.vercel.app`), you agree to these Terms & Conditions.
 
 ## 1. Use of the Service
 - Squeeze is provided for personal and developer use to clean logs, mask common secrets, and compress screenshots locally in your browser.

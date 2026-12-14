@@ -9,7 +9,7 @@
 <p align="center"><em>Clean noisy error logs, hide secrets, and compress screenshots before pasting into AI — 100% in your browser.</em></p>
 
 <p align="center">
-  <a href="https://squeeze-tawny.vercel.app"><img src="https://img.shields.io/badge/Live%20App-squeeze--tawny.vercel.app-0071e3?style=flat-square" alt="Live App"></a>
+  <a href="https://squeezelog.vercel.app"><img src="https://img.shields.io/badge/Live%20App-squeezelog.vercel.app-0071e3?style=flat-square" alt="Live App"></a>
   <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=black" alt="React 19">
   <img src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
   <img src="https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
@@ -22,11 +22,11 @@
 <p align="center">Made in India 🇮🇳 by <a href="https://github.com/jojin1709">JOJIN JOHN</a> · <a href="https://github.com/sponsors/jojin1709">❤️ Sponsor me</a> · <a href="https://www.linkedin.com/in/jojin-john/">LinkedIn</a></p>
 
 <p align="center">
-  <a href="https://squeeze-tawny.vercel.app">
+  <a href="https://squeezelog.vercel.app">
     <img src="docs/assets/demo.gif" alt="Squeeze Live Demo — Clean Logs, Mask Secrets, Copy for AI & Compress Screenshots" width="100%" />
   </a>
   <br />
-  <sub>15-second walkthrough · <a href="https://squeeze-tawny.vercel.app">Try Squeeze live in your browser</a></sub>
+  <sub>15-second walkthrough · <a href="https://squeezelog.vercel.app">Try Squeeze live in your browser</a></sub>
 </p>
 
 ---
@@ -63,6 +63,7 @@
 | **Java / Maven / Gradle** | `Exception in thread`, `at ...`, `Caused by:`, `... N more` |
 | **Rust / Cargo** | `error[E...]`, `--> file:line:col`, `thread ... panicked`, `stack backtrace:` |
 | **Screenshots / Images** | Resizes to `1024px` / `1280px` / `1600px`, exports compressed `.webp`/`.jpg` & clipboard `.png` |
+| **Projects (`.zip`)** | Strips `node_modules/`, `.git/`, `dist/`, `.exe`, `.iso`, binaries & lockfiles; masks secrets in text files |
 
 ---
 
@@ -74,15 +75,19 @@ flowchart LR
     W --> CLN["src/lib/clean.ts (Log & Secret Cleaner)"]
     W --> TOK["gpt-tokenizer (cl100k_base)"]
     UI --> IMG["src/lib/image.ts (Canvas Image Reducer)"]
+    UI --> ZIP["src/lib/zip.ts (fflate .zip Cleaner)"]
+    ZIP --> CLN
 ```
 
 | File | Responsibility |
 | --- | --- |
-| [`src/App.tsx`](src/App.tsx) | Apple-style light UI, `Logs & Text` / `Images` modes, stat cards, drag-and-drop, clipboard & file actions. |
+| [`src/App.tsx`](src/App.tsx) | Apple-style light UI, `Logs & Text` / `Images` / `Projects (.zip)` modes, stat cards, drag-and-drop, clipboard & file actions. |
 | [`src/lib/clean.ts`](src/lib/clean.ts) | ANSI stripping, error/trace detection, duplicate merging, secret & custom word masking, `summarizeLog()`. |
 | [`src/lib/image.ts`](src/lib/image.ts) | In-browser `<canvas>` screenshot resizing, `.webp`/`.jpg` compression, and sample screenshot generator. |
+| [`src/lib/zip.ts`](src/lib/zip.ts) | In-browser `fflate` `.zip` filtering (`node_modules`, `.git`, binaries, lockfiles) and secret redaction. |
 | [`src/worker.ts`](src/worker.ts) | Off-thread log cleaning and `cl100k_base` token counting. |
-| [`src/lib/clean.test.ts`](src/lib/clean.test.ts) | Unit tests for npm, Vite, Python, pytest, Java, Rust, secrets, tight mode, and 50k-line performance. |
+| [`src/lib/clean.test.ts`](src/lib/clean.test.ts) | Unit tests for npm, Vite, Python, pytest, Java, Rust, `tsc`, secrets, tight mode, and 50k-line performance. |
+| [`src/lib/zip.test.ts`](src/lib/zip.test.ts) | Unit tests for `.zip` path filtering and secret masking in archived source files. |
 
 ---
 
