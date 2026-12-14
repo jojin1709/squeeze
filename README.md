@@ -36,6 +36,7 @@
 - **Smart Log Trimming** — Strips ANSI codes, merges repeated noise lines (`(x200)`), and keeps errors, stack traces, and surrounding context intact.
 - **Secret & Custom Redaction** — Automatically masks private keys, JWTs, `Bearer`/`Token` headers, database URL passwords, and API keys (`sk-`, `sk_live_`, `ghp_`, `npm_`, `glpat-`, `AKIA`, `AIza`, `xox`), plus any custom words you specify.
 - **In-Browser Screenshot Reducer** — Paste (`Ctrl+V`), drop, or upload oversized `.png`/`.jpg`/`.webp` screenshots to downscale and compress locally via HTML5 `<canvas>` with one-click **Copy image** or **Download**.
+- **Project `.zip` Cleaner** — Drop or upload a `.zip` archive to strip `node_modules/`, `.git/`, `dist/`, `.exe`, `.iso`, binaries, and lockfiles (plus mask secrets in source files) before uploading to Claude or ChatGPT.
 - **Copy for AI** — Prepends an auto-detected context summary (`Context: Python | Key line: KeyError: 'id'`) above a fenced code block so AI models understand the issue faster.
 - **Fast Web Worker Token Counting** — Estimates `cl100k_base` GPT tokens off the main thread so large logs stay responsive.
 - **Max Squeeze Mode** — Tightens context from 3 lines to 1 line and strips ISO timestamps when you need maximum token reduction.

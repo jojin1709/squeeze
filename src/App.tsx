@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { zipSync } from 'fflate'
 import { summarizeLog, type Options, type Result } from './lib/clean'
 import { createSampleScreenshot, formatBytes, squeezeImage, type SqueezedImage } from './lib/image'
+import { squeezeZip, type ZipCleanResult, type ZipOptions } from './lib/zip'
 
 type Done = Result & { before: number; after: number }
-type Mode = 'logs' | 'image'
+type Mode = 'logs' | 'image' | 'zip'
 type Legal = 'privacy' | 'terms' | null
 type BoolOption = 'onlyErrors' | 'merge' | 'secrets' | 'tight'
 const labels: Record<BoolOption, string> = {
@@ -45,6 +47,9 @@ export default function App() {
   const [rawImage, setRawImage] = useState<File | null>(null)
   const [maxDim, setMaxDim] = useState<number>(1280)
   const [img, setImg] = useState<SqueezedImage | null>(null)
+  const [rawZip, setRawZip] = useState<File | null>(null)
+  const [zipOpts, setZipOpts] = useState<ZipOptions>({ skipLockfiles: true, maskSecrets: true })
+  const [zipRes, setZipRes] = useState<ZipCleanResult | null>(null)
   const [legal, setLegal] = useState<Legal>(null)
   const workerRef = useRef<Worker | null>(null)
 
@@ -148,6 +153,45 @@ export default function App() {
     await processImage(sample)
   }
 
+  async function processZip(file: File, nextOpts = zipOpts) {
+    setMode('zip')
+    setRawZip(file)
+    setNote('')
+    setBusy(true)
+    try {
+      const res = await squeezeZip(file, nextOpts)
+      setZipRes(res)
+    } catch {
+      setNote('Could not read that .zip file.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function loadSampleZip() {
+    const enc = new TextEncoder()
+    const bytes = zipSync({
+      'my-app/src/index.ts': enc.encode('const apiKey = "sk-1234567890abcdefghij"\nconsole.log("hello")'),
+      'my-app/package.json': enc.encode('{"name":"my-app"}'),
+      'my-app/package-lock.json': enc.encode('{"lockfileVersion":3}'),
+      'my-app/node_modules/pkg/index.js': enc.encode('module.exports = {}'),
+      'my-app/dist/app.js': enc.encode('console.log(1)'),
+      'my-app/setup.exe': new Uint8Array([0, 1, 2, 3]),
+      'my-app/installer.iso': new Uint8Array([4, 5, 6, 7]),
+    })
+    const sample = new File([new Uint8Array(bytes)], 'sample-project.zip', { type: 'application/zip' })
+    await processZip(sample)
+  }
+
+  function downloadZip() {
+    if (!zipRes) return
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([new Uint8Array(zipRes.zipBytes)], { type: 'application/zip' }))
+    a.download = rawZip ? `cleaned-${rawZip.name}` : 'squeezed-project.zip'
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
   function clearAll() {
     workerRef.current?.terminate()
     workerRef.current = null
@@ -155,15 +199,23 @@ export default function App() {
     if (mode === 'logs') {
       setInput('')
       reset()
-    } else {
+    } else if (mode === 'image') {
       setRawImage(null)
       setImg(null)
+      setNote('')
+    } else {
+      setRawZip(null)
+      setZipRes(null)
       setNote('')
     }
   }
 
   async function handleFile(file: File | undefined) {
     if (!file) return
+    if (file.name.toLowerCase().endsWith('.zip') || file.type === 'application/zip' || file.type === 'application/x-zip-compressed') {
+      await processZip(file)
+      return
+    }
     if (file.type.startsWith('image/')) {
       await processImage(file)
       return
@@ -185,6 +237,7 @@ export default function App() {
 
   const logSaved = done && done.before ? Math.max(0, Math.round((1 - done.after / done.before) * 100)) : 0
   const imgSaved = img && img.beforeBytes ? Math.max(0, Math.round((1 - img.afterBytes / img.beforeBytes) * 100)) : 0
+  const zipSaved = zipRes && zipRes.beforeBytes ? Math.max(0, Math.round((1 - zipRes.afterBytes / zipRes.beforeBytes) * 100)) : 0
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12" onPaste={handlePaste}>
@@ -200,6 +253,7 @@ export default function App() {
           <div role="tablist" aria-label="Mode" className="inline-flex rounded-full border border-black/8 bg-white/90 p-1 shadow-2xs">
             <button type="button" role="tab" aria-selected={mode === 'logs'} className={`rounded-full px-3.5 py-1 text-xs font-medium transition cursor-pointer ${mode === 'logs' ? 'bg-[#0071e3] text-white shadow-2xs' : 'text-[#6e6e73] hover:text-[#1d1d1f]'}`} onClick={() => setMode('logs')}>Logs &amp; Text</button>
             <button type="button" role="tab" aria-selected={mode === 'image'} className={`rounded-full px-3.5 py-1 text-xs font-medium transition cursor-pointer ${mode === 'image' ? 'bg-[#0071e3] text-white shadow-2xs' : 'text-[#6e6e73] hover:text-[#1d1d1f]'}`} onClick={() => setMode('image')}>Images</button>
+            <button type="button" role="tab" aria-selected={mode === 'zip'} className={`rounded-full px-3.5 py-1 text-xs font-medium transition cursor-pointer ${mode === 'zip' ? 'bg-[#0071e3] text-white shadow-2xs' : 'text-[#6e6e73] hover:text-[#1d1d1f]'}`} onClick={() => setMode('zip')}>Projects (.zip)</button>
           </div>
           <ol aria-label="How it works" className="flex flex-wrap items-center gap-1.5 rounded-full border border-black/8 bg-white/90 px-3.5 py-1.5 text-xs font-medium text-[#6e6e73] shadow-2xs">
             {STEPS.map((step, i) => (
@@ -216,24 +270,32 @@ export default function App() {
       <section aria-label="Summary stats" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className={card}>
           <p className="text-xs font-medium uppercase tracking-wide text-[#6e6e73]">% saved</p>
-          <p className={`mt-1 text-2xl font-semibold tracking-tight ${(mode === 'logs' ? done : img) ? 'text-emerald-600' : 'text-[#1d1d1f]'}`}>
-            {mode === 'logs' ? (done ? `${logSaved}%` : '—') : (img ? `${imgSaved}%` : '—')}
+          <p className={`mt-1 text-2xl font-semibold tracking-tight ${(mode === 'logs' ? done : mode === 'image' ? img : zipRes) ? 'text-emerald-600' : 'text-[#1d1d1f]'}`}>
+            {mode === 'logs' ? (done ? `${logSaved}%` : '—') : mode === 'image' ? (img ? `${imgSaved}%` : '—') : (zipRes ? `${zipSaved}%` : '—')}
           </p>
           <p className="mt-0.5 text-xs text-[#6e6e73]">
             {mode === 'logs'
               ? (done ? `${done.before.toLocaleString()} → ${done.after.toLocaleString()} tokens` : 'Token reduction')
-              : (img ? `${formatBytes(img.beforeBytes)} → ${formatBytes(img.afterBytes)}` : 'File size reduction')}
+              : mode === 'image'
+                ? (img ? `${formatBytes(img.beforeBytes)} → ${formatBytes(img.afterBytes)}` : 'File size reduction')
+                : (zipRes ? `${formatBytes(zipRes.beforeBytes)} → ${formatBytes(zipRes.afterBytes)}` : 'Archive size reduction')}
           </p>
         </div>
         <div className={card}>
-          <p className="text-xs font-medium uppercase tracking-wide text-[#6e6e73]">{mode === 'logs' ? 'Lines removed' : 'Dimensions'}</p>
-          <p className={`mt-1 text-2xl font-semibold tracking-tight ${(mode === 'logs' ? done : img) ? 'text-[#0071e3]' : 'text-[#1d1d1f]'}`}>
+          <p className="text-xs font-medium uppercase tracking-wide text-[#6e6e73]">{mode === 'logs' ? 'Lines removed' : mode === 'image' ? 'Dimensions' : 'Files removed'}</p>
+          <p className={`mt-1 text-2xl font-semibold tracking-tight ${(mode === 'logs' ? done : mode === 'image' ? img : zipRes) ? 'text-[#0071e3]' : 'text-[#1d1d1f]'}`}>
             {mode === 'logs'
               ? (done ? done.linesRemoved.toLocaleString() : '—')
-              : (img ? `${img.width}×${img.height}` : '—')}
+              : mode === 'image'
+                ? (img ? `${img.width}×${img.height}` : '—')
+                : (zipRes ? zipRes.removedCount.toLocaleString() : '—')}
           </p>
           <p className="mt-0.5 text-xs text-[#6e6e73]">
-            {mode === 'logs' ? 'Noise & duplicates trimmed' : (img ? `From ${img.origWidth}×${img.origHeight}` : 'Resized for AI vision')}
+            {mode === 'logs'
+              ? 'Noise & duplicates trimmed'
+              : mode === 'image'
+                ? (img ? `From ${img.origWidth}×${img.origHeight}` : 'Resized for AI vision')
+                : (zipRes ? `${zipRes.keptCount.toLocaleString()} source files kept` : 'node_modules, .git, .exe, .iso')}
           </p>
         </div>
         <div className={card}>
@@ -298,7 +360,7 @@ export default function App() {
           </div>
           {done && !done.foundError && <p className="mt-3 text-sm text-amber-700">No error lines found, so nothing was cut as noise.</p>}
         </>
-      ) : (
+      ) : mode === 'image' ? (
         <>
           <div className="my-6 flex flex-wrap items-center gap-3 sm:gap-4">
             <span className="text-sm text-[#6e6e73]">Max size:</span>
@@ -328,7 +390,7 @@ export default function App() {
           >
             {img ? (
               <img src={img.previewUrl} alt="Squeezed preview" className="max-h-96 rounded-xl border border-black/5 object-contain" />
-            ) : (
+            ) : mode === 'image' ? (
               <p className="text-sm text-[#6e6e73]">Paste a screenshot (<kbd className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-xs">Ctrl+V</kbd>), drop an image here, or click <b>Upload image</b>.</p>
             )}
           </div>
@@ -338,6 +400,62 @@ export default function App() {
             <button type="button" className={`${btn} border border-black/10 bg-white text-[#1d1d1f] shadow-2xs hover:bg-gray-50`} disabled={!img || busy} onClick={downloadImage}>Download .{img?.ext ?? 'webp'}</button>
             {note && <span role="status" className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700">{note}</span>}
             {img && <p className="ml-auto text-sm text-[#6e6e73]">{formatBytes(img.beforeBytes)} → {formatBytes(img.afterBytes)}, <b className="text-[#1d1d1f]">{imgSaved}% saved</b></p>}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="my-6 flex flex-wrap items-center gap-3 sm:gap-4">
+            <label className="flex cursor-pointer items-center gap-2 rounded-full border border-black/8 bg-white/80 px-3.5 py-1.5 text-sm text-[#1d1d1f] shadow-2xs select-none">
+              <input type="checkbox" className="accent-[#0071e3]" checked={zipOpts.skipLockfiles} onChange={e => { const next = { ...zipOpts, skipLockfiles: e.target.checked }; setZipOpts(next); if (rawZip) processZip(rawZip, next) }} />
+              Skip lockfiles
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 rounded-full border border-black/8 bg-white/80 px-3.5 py-1.5 text-sm text-[#1d1d1f] shadow-2xs select-none">
+              <input type="checkbox" className="accent-[#0071e3]" checked={zipOpts.maskSecrets} onChange={e => { const next = { ...zipOpts, maskSecrets: e.target.checked }; setZipOpts(next); if (rawZip) processZip(rawZip, next) }} />
+              Hide secrets
+            </label>
+            <label className={`${btn} border border-black/10 bg-white text-[#1d1d1f] shadow-2xs hover:bg-gray-50`}>
+              Upload .zip
+              <input type="file" accept=".zip,application/zip" className="sr-only" onChange={e => { handleFile(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+            <button type="button" className={`${btn} border border-black/10 bg-white text-[#1d1d1f] shadow-2xs hover:bg-gray-50`} onClick={loadSampleZip}>Try sample .zip</button>
+            {zipRes && <button type="button" className={`${btn} border border-black/10 bg-white text-[#6e6e73] shadow-2xs hover:bg-gray-50`} onClick={clearAll}>Clear</button>}
+          </div>
+
+          <div
+            onDragOver={e => { e.preventDefault(); setDragging(true) }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={e => { e.preventDefault(); setDragging(false); handleFile(e.dataTransfer.files?.[0]) }}
+            className={`rounded-2xl border border-black/10 bg-white p-6 shadow-xs ${dragging ? 'border-dashed border-[#0071e3] bg-blue-50/40 ring-2 ring-blue-500/20' : ''}`}
+          >
+            {zipRes ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">Kept for AI ({zipRes.keptCount})</p>
+                  <ul className="max-h-64 space-y-1 overflow-y-auto rounded-xl border border-black/5 bg-[#fafdfb] p-3 font-mono text-xs text-[#1d1d1f]">
+                    {zipRes.keptPaths.map(p => <li key={p} className="truncate">{p}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6e6e73]">Removed ({zipRes.removedCount})</p>
+                  <ul className="max-h-64 space-y-1 overflow-y-auto rounded-xl border border-black/5 bg-[#fafafa] p-3 font-mono text-xs text-[#6e6e73]">
+                    {zipRes.removedSample.map(p => <li key={p} className="truncate line-through">{p}</li>)}
+                    {zipRes.removedCount > zipRes.removedSample.length && (
+                      <li className="pt-1 italic">...and {zipRes.removedCount - zipRes.removedSample.length} more</li>
+                    )}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <div className="flex min-h-56 flex-col items-center justify-center text-center">
+                <p className="text-sm text-[#6e6e73]">Drop a project <b>.zip</b> here or click <b>Upload .zip</b> to strip <code className="rounded bg-black/5 px-1.5 py-0.5 text-xs">node_modules</code>, <code className="rounded bg-black/5 px-1.5 py-0.5 text-xs">.git</code>, <code className="rounded bg-black/5 px-1.5 py-0.5 text-xs">.exe</code>, and <code className="rounded bg-black/5 px-1.5 py-0.5 text-xs">.iso</code> files.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" className={`${btn} bg-[#0071e3] text-white shadow-xs hover:bg-[#0077ed]`} disabled={!zipRes || busy} onClick={downloadZip}>Download clean .zip</button>
+            {note && <span role="status" className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700">{note}</span>}
+            {zipRes && <p className="ml-auto text-sm text-[#6e6e73]">{formatBytes(zipRes.beforeBytes)} → {formatBytes(zipRes.afterBytes)}, <b className="text-[#1d1d1f]">{zipSaved}% saved</b></p>}
           </div>
         </>
       )}
@@ -373,7 +491,7 @@ export default function App() {
                 <p><strong>Clipboard &amp; Files:</strong> Files you drop or upload stay in browser memory. Clipboard writes happen only when you click Copy, Copy for AI, or Copy image.</p>
                 <p><strong>Contact:</strong> Questions? Email <a className="text-[#0071e3] hover:underline" href="mailto:jojinn1709@gmail.com">jojinn1709@gmail.com</a>.</p>
               </div>
-            ) : (
+            ) : mode === 'image' ? (
               <div className="mt-4 space-y-3 leading-relaxed text-[#424245]">
                 <p><strong>Use &amp; Responsibility:</strong> Squeeze is provided to help trim logs and compress images before sharing with AI tools. Secret masking is pattern-based—always review cleaned output before sharing sensitive data.</p>
                 <p><strong>Intellectual Property:</strong> © {new Date().getFullYear()} JOJIN JOHN. All Rights Reserved. You may use the hosted web app, but copying or redistributing the source code without written permission is prohibited.</p>

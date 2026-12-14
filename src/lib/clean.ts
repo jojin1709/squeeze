@@ -21,9 +21,15 @@ const SECRETS: [RegExp, string][] = [
 const shape = (l: string) =>
   l.replace(/\d{4}-\d\d-\d\d[T ][\d:.,]+Z?/g, '').replace(/\d+/g, '#').trim()
 
+export function maskSecrets(input: string): string {
+  let out = input
+  for (const [re, to] of SECRETS) out = out.replace(re, to)
+  return out
+}
+
 export function clean(input: string, o: Options): Result {
   let src = input.replace(ANSI, '').replace(/\r\n?/g, '\n')
-  if (o.secrets) for (const [re, to] of SECRETS) src = src.replace(re, to)
+  if (o.secrets) src = maskSecrets(src)
   if (o.redact) {
     const terms = o.redact.split(',').map(s => s.trim()).filter(Boolean)
     for (const term of terms) {
